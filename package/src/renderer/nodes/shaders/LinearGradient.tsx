@@ -1,36 +1,46 @@
-import { NodeType } from "../../Host";
-import type { SkNode } from "../../Host";
 import type { Vector } from "../../math/Vector";
-import { processColor } from "../processors/Paint";
+import type { SkEnum } from "../processors/Paint";
+import { processColor, enumKey } from "../processors/Paint";
 import { TileMode, Skia } from "../../../skia";
+import { useDeclaration } from "../Declaration";
+import type { TransformProps } from "../processors/Transform";
+import { localMatrix } from "../processors/Transform";
 
-export interface LinearGradientProps {
+export interface LinearGradientProps extends TransformProps {
   start: Vector;
   end: Vector;
   positions?: number[];
   colors: string[];
+  mode: SkEnum<typeof TileMode>;
+  flags?: number;
 }
 
-export const LinearGradient = (props: LinearGradientProps) => {
-  return <skLinearGradient {...props} />;
-};
-
-export const LinearGradientNode = (
-  props: LinearGradientProps
-): SkNode<NodeType.LinearGradient> => ({
-  type: NodeType.LinearGradient,
-  props,
-  draw: ({ paint, opacity }, { start, end, positions, colors }) => {
-    paint.setShader(
-      Skia.Shader.MakeLinearGradient(
+export const LinearGradient = ({
+  start,
+  end,
+  positions,
+  colors,
+  mode,
+  flags,
+  ...transformProps
+}: LinearGradientProps) => {
+  const onDeclare = useDeclaration(
+    ({ opacity }) => {
+      return Skia.Shader.MakeLinearGradient(
         start,
         end,
         colors.map((color) => processColor(color, opacity)),
         positions ?? null,
-        TileMode.Clamp
-      )
-    );
-  },
-  children: [],
-  memoizable: true,
-});
+        TileMode[enumKey(mode)],
+        localMatrix(transformProps),
+        flags
+      );
+    },
+    [colors, end, flags, mode, positions, start, transformProps]
+  );
+  return <skDeclaration onDeclare={onDeclare} />;
+};
+
+LinearGradient.defaultProps = {
+  mode: "clamp",
+};
