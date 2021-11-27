@@ -1,6 +1,5 @@
-import { processColor } from "../processors";
 import type { Vector } from "../../math";
-import { Skia, TileMode } from "../../../skia";
+import { Skia } from "../../../skia";
 import { useDeclaration } from "../Declaration";
 
 import type { GradientProps } from "./Gradient";
