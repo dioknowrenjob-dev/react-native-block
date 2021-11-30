@@ -1,20 +1,34 @@
+import type { ReactNode } from "react";
+
 import { Skia } from "../../../skia";
 import { useDeclaration } from "../../nodes/Declaration";
 import type { AnimatedProps } from "../../processors/Animations/Animations";
+import { isPathEffect } from "../../../skia/PathEffect";
 
-export interface DiscreteProps {
+export interface DiscretePathEffectProps {
   length: number;
   deviation: number;
   seed: number;
+  children?: ReactNode | ReactNode[];
 }
 
-export const Discrete = (props: AnimatedProps<DiscreteProps>) => {
-  const declaration = useDeclaration(props, ({ length, deviation, seed }) => {
-    return Skia.PathEffect.MakeDiscrete(length, deviation, seed);
-  });
-  return <skDeclaration declaration={declaration} />;
+export const DiscretePathEffect = (
+  props: AnimatedProps<DiscretePathEffectProps>
+) => {
+  const declaration = useDeclaration(
+    props,
+    ({ length, deviation, seed }, children) => {
+      const [child] = children.filter(isPathEffect);
+      const pe = Skia.PathEffect.MakeDiscrete(length, deviation, seed);
+      if (child) {
+        return Skia.PathEffect.MakeCompose(pe, child);
+      }
+      return pe;
+    }
+  );
+  return <skDeclaration declaration={declaration} {...props} />;
 };
 
-Discrete.defaultProps = {
+DiscretePathEffect.defaultProps = {
   seed: 0,
 };
