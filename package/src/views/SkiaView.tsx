@@ -16,7 +16,11 @@ export class SkiaView extends React.Component<SkiaDrawViewProps> {
   constructor(props: SkiaDrawViewProps) {
     super(props);
     this._nativeId = SkiaViewNativeId++;
-    const { onDraw } = props;
+    const { onDraw, root } = props;
+    if (root) {
+      assertSkiaViewApi();
+      SkiaViewApi.setJsiProperty(this._nativeId, "root", root);
+    }
     if (onDraw) {
       assertSkiaViewApi();
       SkiaViewApi.setJsiProperty(this._nativeId, "drawCallback", onDraw);
@@ -30,10 +34,16 @@ export class SkiaView extends React.Component<SkiaDrawViewProps> {
   }
 
   componentDidUpdate(prevProps: SkiaDrawViewProps) {
-    const { onDraw } = this.props;
+    const { onDraw, root } = this.props;
     if (onDraw !== prevProps.onDraw) {
       assertSkiaViewApi();
       SkiaViewApi.setJsiProperty(this._nativeId, "drawCallback", onDraw);
+    }
+    if (root !== prevProps.root) {
+      if (root) {
+        assertSkiaViewApi();
+        SkiaViewApi.setJsiProperty(this._nativeId, "root", root);
+      }
     }
   }
 
