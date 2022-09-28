@@ -29,15 +29,14 @@ public:
   
   void updateDerivedValue(JsiDomNodeProps* props) override {
     if (_prop->hasValue() && props->getHasPropChanges(_prop->getName())) {
-      // Check for JsiSkRect and JsiSkPoint
+      // Check for JsiSkRect
       if(_prop->getPropValue()->getType() == PropType::HostObject) {
-        // Try reading as rect
         auto rectPtr = std::dynamic_pointer_cast<JsiSkRect>(_prop->getPropValue()->getAsHostObject());
         if (rectPtr == nullptr) {
           throw std::runtime_error("Could not read rect from unknown host object type.");
         }
         setDerivedValue(SkRect::MakeXYWH(rectPtr->getObject()->x(), rectPtr->getObject()->y(),
-                                rectPtr->getObject()->width(), rectPtr->getObject()->height()));
+                                         rectPtr->getObject()->width(), rectPtr->getObject()->height()));
       } else {
         // Update cache from js object value
         setDerivedValue(SkRect::MakeXYWH(_x->getAsNumber(), _y->getAsNumber(),
